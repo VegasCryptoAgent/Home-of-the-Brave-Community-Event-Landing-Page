@@ -22,11 +22,6 @@ export const sendMessageToGemini = async (
   }
 
   try {
-    const model = client.models.getGenerativeModel({
-      model: 'gemini-2.5-flash',
-      systemInstruction: SYSTEM_INSTRUCTION,
-    });
-
     // Convert history to format expected by API if needed, 
     // but here we will just use a single turn generation with context for simplicity in this landing page demo
     // or use chat if we want to maintain state properly.
