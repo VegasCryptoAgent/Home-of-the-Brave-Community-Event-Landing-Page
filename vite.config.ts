@@ -6,9 +6,9 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [react()],
     define: {
-      // Polyfill process.env.API_KEY for the frontend code
-      // Uses the provided key as a default fallback so it works immediately on Vercel
-      'process.env.API_KEY': JSON.stringify(env.API_KEY || "AIzaSyCI8czCmyMicSumaV3QIyacYbrtzoD7E6M")
+      // Correctly map the environment variable for use in the frontend code
+      // Ensure you set 'API_KEY' in your Vercel Project Settings
+      'process.env.API_KEY': JSON.stringify(env.API_KEY || "")
     }
   };
 });

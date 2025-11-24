@@ -1,9 +1,40 @@
-import React from 'react';
-import { Star, Facebook, Twitter, Instagram } from 'lucide-react';
+import React, { useRef, useState } from 'react';
+import { Star, Facebook, Twitter, Instagram, Share2 } from 'lucide-react';
 
 const DigitalFlyer: React.FC = () => {
   const shareUrl = "https://www.homeofthebravetv.com";
   const shareText = "Join us for the Home of the Brave Community Celebration! Nov 30 at Container Park.";
+  
+  const cardRef = useRef<HTMLDivElement>(null);
+  const [rotate, setRotate] = useState({ x: 0, y: 0 });
+  const [glowPos, setGlowPos] = useState({ x: 50, y: 50 });
+  const [isHovering, setIsHovering] = useState(false);
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!cardRef.current) return;
+    
+    const rect = cardRef.current.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    
+    const centerX = rect.width / 2;
+    const centerY = rect.height / 2;
+    
+    // Calculate rotation (max 20 degrees for more drama)
+    const rotateX = ((y - centerY) / centerY) * -20;
+    const rotateY = ((x - centerX) / centerX) * 20;
+    
+    setRotate({ x: rotateX, y: rotateY });
+    setGlowPos({ x: (x / rect.width) * 100, y: (y / rect.height) * 100 });
+  };
+
+  const handleMouseEnter = () => setIsHovering(true);
+
+  const handleMouseLeave = () => {
+    setIsHovering(false);
+    setRotate({ x: 0, y: 0 });
+    setGlowPos({ x: 50, y: 50 });
+  };
 
   const handleShare = (platform: string) => {
     let url = '';
@@ -15,7 +46,6 @@ const DigitalFlyer: React.FC = () => {
         url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareUrl)}`;
         break;
       case 'instagram':
-        // Instagram web sharing is limited, pointing to main site or a placeholder
         url = 'https://www.instagram.com/';
         break;
     }
@@ -25,99 +55,129 @@ const DigitalFlyer: React.FC = () => {
   };
 
   return (
-    <div className="relative w-full max-w-md mx-auto perspective-1000 group">
-      {/* Card Container with Tilt/Glow Effect */}
-      <div className="relative bg-gradient-to-b from-[#051b38] to-[#020617] border-4 border-double border-patriotic-gold rounded-sm shadow-[0_0_60px_rgba(251,191,36,0.15)] p-6 overflow-hidden transform transition-all duration-500 hover:scale-[1.02] hover:rotate-1">
-        
-        {/* Background Decorative Elements with Animation */}
-        <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1535406208535-1429839cfd13?q=80&w=1000&auto=format&fit=crop')] bg-cover bg-center opacity-20 mix-blend-overlay animate-slow-zoom"></div>
-        <div className="absolute inset-0 bg-gradient-to-tr from-blue-900/20 to-red-900/20 mix-blend-overlay animate-pulse-glow pointer-events-none"></div>
-        
-        {/* Corner Accents */}
-        <div className="absolute top-2 left-2 w-4 h-4 border-t-2 border-l-2 border-white/30"></div>
-        <div className="absolute top-2 right-2 w-4 h-4 border-t-2 border-r-2 border-white/30"></div>
-        <div className="absolute bottom-2 left-2 w-4 h-4 border-b-2 border-l-2 border-white/30"></div>
-        <div className="absolute bottom-2 right-2 w-4 h-4 border-b-2 border-r-2 border-white/30"></div>
-        
-        {/* Patriotic Banner Top */}
-        <div className="absolute top-0 left-0 w-full h-1.5 flex">
-          <div className="w-1/3 bg-patriotic-red"></div>
-          <div className="w-1/3 bg-white"></div>
-          <div className="w-1/3 bg-blue-600"></div>
-        </div>
+    <div className="relative w-full max-w-md mx-auto perspective-1000 p-4">
+      {/* 3D Container */}
+      <div 
+        ref={cardRef}
+        onMouseMove={handleMouseMove}
+        onMouseEnter={handleMouseEnter}
+        onMouseLeave={handleMouseLeave}
+        style={{
+           transform: `rotateX(${rotate.x}deg) rotateY(${rotate.y}deg)`,
+        }}
+        className="relative bg-[#020617] rounded-sm transition-transform duration-100 ease-out transform-style-3d group select-none cursor-pointer"
+      >
+        {/* Animated Shadow */}
+        <div className="absolute inset-0 rounded-sm bg-patriotic-gold/20 blur-xl transform translate-z-[-20px] scale-90 group-hover:scale-100 transition-all duration-300"></div>
 
-        {/* Logo Area */}
-        <div className="relative z-10 text-center mb-8 mt-4">
-          <div className="inline-block relative">
-             <div className="absolute -inset-4 bg-patriotic-red transform -skew-x-12 opacity-90 border-2 border-patriotic-gold shadow-lg"></div>
-             <h2 className="relative text-3xl md:text-5xl font-western text-white drop-shadow-md tracking-wider border-b-2 border-white/50 pb-1 mb-1">
-               HOME
-             </h2>
-             <div className="relative text-xl font-serif italic text-patriotic-gold -mt-2 drop-shadow-sm">of the</div>
-             <h2 className="relative text-4xl md:text-6xl font-black font-sans text-white tracking-tighter uppercase drop-shadow-[2px_2px_0_#b91c1c]">
-               BRAVE
-             </h2>
-          </div>
-          <p className="text-white/60 text-[10px] tracking-[0.4em] mt-5 uppercase font-bold">Official Invitation</p>
-        </div>
+        {/* Outer Gold Border Frame */}
+        <div className="absolute inset-[-4px] rounded-lg bg-gradient-to-tr from-[#8a6e2f] via-[#fcd34d] to-[#8a6e2f] transform translate-z-[-1px]"></div>
 
-        {/* Main Title */}
-        <div className="relative z-10 text-center space-y-2 mb-8 border-y border-white/10 py-6 bg-white/5 backdrop-blur-sm">
-          <h1 className="text-2xl font-bold text-white uppercase drop-shadow-lg leading-tight tracking-wide font-serif">
-            A Community <br/>
-            <span className="text-patriotic-gold text-3xl block mt-1">Celebration</span>
-          </h1>
-          <div className="w-16 h-0.5 bg-patriotic-red mx-auto my-3"></div>
-          <p className="text-sm text-blue-200 uppercase font-semibold tracking-wider">
-            Honoring <br/>
-            <span className="text-lg text-white font-bold">Veterans & Families</span>
-          </p>
-        </div>
+        {/* Main Card Content Container */}
+        <div className="relative h-full w-full bg-gradient-to-b from-[#051b38] to-[#020617] border border-patriotic-gold/50 rounded-sm overflow-hidden shadow-2xl">
+            
+            {/* --- LAYERS --- */}
 
-        {/* Date / Location Badge */}
-        <div className="relative z-10 bg-gradient-to-r from-patriotic-gold via-amber-400 to-patriotic-gold rounded-sm p-0.5 shadow-lg mx-4">
-            <div className="bg-[#051b38] p-4 text-center">
-              <h3 className="text-2xl font-western text-white uppercase tracking-widest">Nov 30</h3>
-              <p className="text-patriotic-gold font-bold text-lg font-serif">12 PM — 4 PM</p>
-              <p className="text-slate-300 font-bold uppercase text-[10px] tracking-wider mt-2">Downtown Container Park</p>
+            {/* 1. Base Texture */}
+            <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10 mix-blend-overlay z-0"></div>
+
+            {/* 2. Automatic Glint (Attract Mode) - Only visible when NOT hovering */}
+            {!isHovering && (
+            <div className="absolute inset-0 z-50 pointer-events-none overflow-hidden">
+                <div className="absolute top-0 bottom-0 left-0 w-32 bg-gradient-to-r from-transparent via-white/40 to-transparent skew-x-[-25deg] animate-glint blur-md"></div>
             </div>
-        </div>
+            )}
 
-        {/* Social Share Buttons */}
-        <div className="relative z-20 mt-8 flex justify-center items-center gap-4">
-          <button 
-            onClick={(e) => { e.stopPropagation(); handleShare('facebook'); }}
-            className="group/btn relative bg-blue-700 p-2.5 rounded-full text-white shadow-lg border border-white/20 hover:scale-110 transition-transform overflow-hidden"
-            aria-label="Share on Facebook"
-          >
-            <div className="absolute inset-0 bg-white/20 translate-y-full group-hover/btn:translate-y-0 transition-transform"></div>
-            <Facebook className="w-5 h-5 relative z-10" />
-          </button>
-          
-          <button 
-            onClick={(e) => { e.stopPropagation(); handleShare('twitter'); }}
-            className="group/btn relative bg-sky-500 p-2.5 rounded-full text-white shadow-lg border border-white/20 hover:scale-110 transition-transform overflow-hidden"
-            aria-label="Share on Twitter"
-          >
-            <div className="absolute inset-0 bg-white/20 translate-y-full group-hover/btn:translate-y-0 transition-transform"></div>
-            <Twitter className="w-5 h-5 relative z-10" />
-          </button>
+            {/* 3. Holographic Foil Layer (Premium Rainbow Spectrum) */}
+            <div 
+            className="absolute inset-0 pointer-events-none z-30 opacity-0 group-hover:opacity-50 transition-opacity duration-300 mix-blend-color-dodge"
+            style={{
+                background: `linear-gradient(${115 + rotate.y}deg, transparent 20%, #ec4899 35%, #eab308 45%, #3b82f6 55%, transparent 70%)`,
+                backgroundSize: '300% 300%',
+                backgroundPosition: `${glowPos.x}% ${glowPos.y}%`
+            }}
+            />
 
-          <button 
-            onClick={(e) => { e.stopPropagation(); handleShare('instagram'); }}
-            className="group/btn relative bg-gradient-to-tr from-yellow-500 via-red-500 to-purple-600 p-2.5 rounded-full text-white shadow-lg border border-white/20 hover:scale-110 transition-transform overflow-hidden"
-            aria-label="Share on Instagram"
-          >
-             <div className="absolute inset-0 bg-white/20 translate-y-full group-hover/btn:translate-y-0 transition-transform"></div>
-            <Instagram className="w-5 h-5 relative z-10" />
-          </button>
-        </div>
+            {/* 4. Spot Glare (Mouse Follow) */}
+            <div 
+            className="absolute inset-0 pointer-events-none z-40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 mix-blend-overlay"
+            style={{
+                background: `radial-gradient(circle at ${glowPos.x}% ${glowPos.y}%, rgba(255,255,255,0.9) 0%, transparent 50%)`
+            }}
+            />
 
-        {/* Footer Stars */}
-        <div className="absolute bottom-3 left-0 w-full flex justify-center space-x-3 opacity-30 z-10">
-           <Star className="text-white w-3 h-3" fill="currentColor" />
-           <Star className="text-white w-4 h-4" fill="currentColor" />
-           <Star className="text-white w-3 h-3" fill="currentColor" />
+            {/* --- CONTENT --- */}
+            
+            <div className="p-6 relative z-20 transform-style-3d min-h-[500px] flex flex-col">
+
+                {/* Background Image Parallax */}
+                <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1535406208535-1429839cfd13?q=80&w=1000&auto=format&fit=crop')] bg-cover bg-center opacity-30 mix-blend-luminosity transform translate-z-[-10px] scale-110"></div>
+                
+                {/* Patriotic Header Stripe */}
+                <div className="absolute top-0 left-0 w-full h-2 flex shadow-lg z-20">
+                    <div className="w-1/3 bg-patriotic-red"></div>
+                    <div className="w-1/3 bg-white"></div>
+                    <div className="w-1/3 bg-blue-600"></div>
+                </div>
+
+                {/* Decorative Corners */}
+                <div className="absolute top-4 left-4 w-8 h-8 border-t-2 border-l-2 border-patriotic-gold/70"></div>
+                <div className="absolute top-4 right-4 w-8 h-8 border-t-2 border-r-2 border-patriotic-gold/70"></div>
+                <div className="absolute bottom-4 left-4 w-8 h-8 border-b-2 border-l-2 border-patriotic-gold/70"></div>
+                <div className="absolute bottom-4 right-4 w-8 h-8 border-b-2 border-r-2 border-patriotic-gold/70"></div>
+
+                {/* Main Content Area */}
+                <div className="flex-grow flex flex-col justify-center items-center text-center mt-6">
+                    
+                    {/* Badge */}
+                    <div className="inline-block bg-white/10 backdrop-blur-md px-3 py-1 rounded-full border border-white/20 mb-6 transform translate-z-20 shadow-lg group-hover:translate-z-30 transition-transform">
+                        <span className="text-[10px] font-bold tracking-[0.3em] uppercase text-patriotic-gold flex items-center gap-2">
+                             <Star className="w-3 h-3 fill-current" /> Official Invite <Star className="w-3 h-3 fill-current" />
+                        </span>
+                    </div>
+
+                    {/* Logo/Title Block */}
+                    <div className="transform translate-z-30 group-hover:translate-z-40 transition-transform mb-8 relative">
+                        <div className="absolute -inset-8 bg-patriotic-red/20 blur-2xl rounded-full"></div>
+                        <h2 className="text-4xl md:text-5xl font-western text-white drop-shadow-[0_4px_0_rgba(0,0,0,1)] tracking-wider leading-none">
+                            HOME
+                        </h2>
+                        <div className="text-xl font-serif italic text-patriotic-gold my-[-5px] drop-shadow-md relative z-10">of the</div>
+                        <h2 className="text-5xl md:text-6xl font-black font-sans text-transparent bg-clip-text bg-gradient-to-b from-white to-slate-400 drop-shadow-[0_4px_0_#b91c1c] tracking-tighter uppercase leading-none">
+                            BRAVE
+                        </h2>
+                    </div>
+
+                    {/* Event Details Box */}
+                    <div className="bg-slate-900/80 backdrop-blur-xl border border-patriotic-gold/30 p-6 rounded-sm w-full transform translate-z-20 group-hover:translate-z-30 transition-all shadow-xl group-hover:border-patriotic-gold">
+                        <h3 className="text-2xl font-western text-white uppercase tracking-widest drop-shadow-sm mb-2">Nov 30</h3>
+                        <div className="h-px w-full bg-gradient-to-r from-transparent via-patriotic-gold to-transparent opacity-50 mb-2"></div>
+                        <p className="text-patriotic-gold font-bold text-lg font-serif">12:00 PM — 4:00 PM</p>
+                        <p className="text-slate-300 font-bold uppercase text-[10px] tracking-wider mt-3 flex justify-center items-center gap-1">
+                             Downtown Container Park
+                        </p>
+                    </div>
+
+                    {/* Social Buttons */}
+                    <div className="mt-8 flex gap-4 transform translate-z-40 group-hover:translate-z-50 transition-transform">
+                        {[
+                            { icon: Facebook, bg: 'bg-[#1877F2]', label: 'facebook' },
+                            { icon: Twitter, bg: 'bg-[#1DA1F2]', label: 'twitter' },
+                            { icon: Instagram, bg: 'bg-gradient-to-tr from-[#F58529] via-[#DD2A7B] to-[#8134AF]', label: 'instagram' },
+                            { icon: Share2, bg: 'bg-slate-700', label: 'share' }
+                        ].map((social, idx) => (
+                            <button
+                                key={idx}
+                                onClick={(e) => { e.stopPropagation(); handleShare(social.label); }}
+                                className={`w-10 h-10 rounded-full ${social.bg} flex items-center justify-center text-white shadow-lg border-2 border-white/20 hover:scale-125 transition-transform duration-200 hover:border-white hover:shadow-glow`}
+                            >
+                                <social.icon className="w-5 h-5" />
+                            </button>
+                        ))}
+                    </div>
+
+                </div>
+            </div>
         </div>
       </div>
     </div>

@@ -15,8 +15,9 @@ const StarField: React.FC = () => {
     canvas.height = height;
 
     const stars: { x: number; y: number; size: number; speed: number; opacity: number }[] = [];
-    const numStars = 150;
+    const numStars = 200;
 
+    // Initialize stars
     for (let i = 0; i < numStars; i++) {
       stars.push({
         x: Math.random() * width,
@@ -27,10 +28,15 @@ const StarField: React.FC = () => {
       });
     }
 
+    // Shooting star variables
+    let shootingStar: { x: number; y: number; length: number; speed: number; angle: number; active: boolean } | null = null;
+    let nextShootingStarTime = Date.now() + 2000;
+
     const animate = () => {
       ctx.clearRect(0, 0, width, height);
+      
+      // Draw static stars
       ctx.fillStyle = '#ffffff';
-
       stars.forEach((star) => {
         ctx.globalAlpha = star.opacity;
         ctx.beginPath();
@@ -43,6 +49,47 @@ const StarField: React.FC = () => {
           star.x = Math.random() * width;
         }
       });
+
+      // Handle Shooting Star
+      if (!shootingStar && Date.now() > nextShootingStarTime) {
+         if (Math.random() < 0.1) { // 10% chance per frame when time is up
+            shootingStar = {
+               x: Math.random() * width,
+               y: Math.random() * (height / 2),
+               length: Math.random() * 80 + 50,
+               speed: Math.random() * 10 + 10,
+               angle: Math.PI / 4, // 45 degrees
+               active: true
+            };
+            nextShootingStarTime = Date.now() + Math.random() * 4000 + 2000;
+         }
+      }
+
+      if (shootingStar && shootingStar.active) {
+         ctx.globalAlpha = 1;
+         const tailX = shootingStar.x - Math.cos(shootingStar.angle) * shootingStar.length;
+         const tailY = shootingStar.y - Math.sin(shootingStar.angle) * shootingStar.length;
+
+         const gradient = ctx.createLinearGradient(shootingStar.x, shootingStar.y, tailX, tailY);
+         gradient.addColorStop(0, 'rgba(255,255,255,1)');
+         gradient.addColorStop(1, 'rgba(255,255,255,0)');
+
+         ctx.strokeStyle = gradient;
+         ctx.lineWidth = 2;
+         ctx.beginPath();
+         ctx.moveTo(shootingStar.x, shootingStar.y);
+         ctx.lineTo(tailX, tailY);
+         ctx.stroke();
+
+         shootingStar.x += Math.cos(shootingStar.angle) * shootingStar.speed;
+         shootingStar.y += Math.sin(shootingStar.angle) * shootingStar.speed;
+
+         // Deactivate if off screen
+         if (shootingStar.x > width + 100 || shootingStar.y > height + 100) {
+            shootingStar = null;
+         }
+      }
+
       requestAnimationFrame(animate);
     };
 

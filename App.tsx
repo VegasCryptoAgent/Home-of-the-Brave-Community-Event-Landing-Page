@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { MapPin, Clock, Calendar, Music, Gift, Mic, HeartHandshake, ChevronDown, ExternalLink, Star, Heart, Menu, X } from 'lucide-react';
 import StarField from './components/StarField';
 import DigitalFlyer from './components/DigitalFlyer';
@@ -13,9 +13,22 @@ const App: React.FC = () => {
   const [mounted, setMounted] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [showEventInfo, setShowEventInfo] = useState(false);
+  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
+  const [parallaxOffset, setParallaxOffset] = useState({ x: 0, y: 0 });
 
   useEffect(() => {
     setMounted(true);
+    
+    const handleMouseMove = (e: MouseEvent) => {
+      setMousePosition({ x: e.clientX, y: e.clientY });
+      // Calculate subtle parallax offset
+      const moveX = (e.clientX - window.innerWidth / 2) * -0.015;
+      const moveY = (e.clientY - window.innerHeight / 2) * -0.015;
+      setParallaxOffset({ x: moveX, y: moveY });
+    };
+
+    window.addEventListener('mousemove', handleMouseMove);
+    return () => window.removeEventListener('mousemove', handleMouseMove);
   }, []);
 
   const scrollToSection = (id: string) => {
@@ -61,6 +74,20 @@ const App: React.FC = () => {
 
   return (
     <div className="min-h-screen relative overflow-x-hidden font-sans bg-[#020617] text-slate-200 selection:bg-patriotic-red selection:text-white">
+      {/* Premium Film Grain Overlay */}
+      <div 
+        className="fixed inset-0 pointer-events-none opacity-[0.04] z-[100] mix-blend-overlay"
+        style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E")` }}
+      ></div>
+
+      {/* Dynamic Mouse Spotlight */}
+      <div 
+        className="fixed inset-0 pointer-events-none z-0 transition-opacity duration-300"
+        style={{
+          background: `radial-gradient(600px circle at ${mousePosition.x}px ${mousePosition.y}px, rgba(29, 78, 216, 0.15), transparent 80%)`
+        }}
+      />
+
       {/* Patriotic Top Stripe */}
       <div className="fixed top-0 left-0 w-full h-1.5 z-[60] flex shadow-lg">
         <div className="w-full bg-patriotic-red shadow-[0_0_15px_#b91c1c]"></div>
@@ -190,7 +217,10 @@ const App: React.FC = () => {
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
                 
                 {/* Text Content */}
-                <div className="space-y-8 text-center lg:text-left">
+                <div 
+                  className="space-y-8 text-center lg:text-left will-change-transform"
+                  style={{ transform: `translate(${parallaxOffset.x}px, ${parallaxOffset.y}px)` }}
+                >
                   <div className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-800/80 border border-slate-600 backdrop-blur-sm mb-4 group hover:border-patriotic-gold transition-all duration-1000 ease-out ${mounted ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
                     <Star className="w-3 h-3 text-patriotic-gold group-hover:animate-spin-slow" fill="currentColor" />
                     <span className="text-slate-300 text-xs font-bold tracking-[0.2em] uppercase">Official Community Event</span>
